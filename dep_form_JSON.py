@@ -1751,7 +1751,7 @@ def main():
         # Fifth row: Mooring Type and Depth
         col7, col8 = st.columns(2)
         with col7:
-            mooring_options = ["", "taught", "slack"]
+            mooring_options = ["", "TFlex", "Standard Atlas / Taut", "Reverse Catinary", "Slack"]
             try:
                 mooring_index = mooring_options.index(default_mooring_type)
             except ValueError:

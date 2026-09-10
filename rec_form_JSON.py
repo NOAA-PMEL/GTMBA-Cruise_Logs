@@ -3009,7 +3009,7 @@ def main():
         with col3:
             cruise = st.text_input("Cruise *", value=default_cruise, key=f"cruise{widget_key_suffix}")
         with col4:
-            mooring_options = ["", "Tflex", "Standard Atlas / Taut", "Reverse Catinary", "Slack"]
+            mooring_options = ["", "TFlex", "Standard Atlas / Taut", "Reverse Catinary", "Slack"]
             default_mooring_value = default_mooring_type if 'default_mooring_type' in locals() else ""
             try:
                 mooring_index = mooring_options.index(default_mooring_value)
