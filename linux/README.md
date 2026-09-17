@@ -133,6 +133,26 @@ streamlit run cruise_form.py
 
 The application will open in your default web browser at `http://localhost:8501`.
 
+### Remote Access
+
+To access Cruise Logs remotely after installation on a server:
+
+**Quick Start:**
+```bash
+# On your local machine:
+ssh -L 8501:localhost:8501 user@your-server
+
+# On the server:
+cd ~/Cruise_Logs
+./start_cruise_logs.sh
+
+# In your browser:
+http://localhost:8501
+```
+
+For comprehensive remote access documentation including multiple forms,
+see the **[Streamlit Remote Access](https://github.com/YOUR-USERNAME/remote_access)** project.
+
 ## Updating Cruise Logs
 
 To update to the latest version:
@@ -314,6 +334,8 @@ ssh -L 8501:localhost:8501 user@your-server
 # Or access from another machine
 streamlit run cruise_form.py --server.address 0.0.0.0
 ```
+
+**For comprehensive remote access documentation, see the [Streamlit Remote Access](https://github.com/YOUR-USERNAME/remote_access) project.**
 
 ## Uninstallation
 

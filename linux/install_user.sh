@@ -495,6 +495,100 @@ GUI_EOF
     chmod +x "$GUI_LAUNCHER"
     print_success "Created: start_cruise_logs_gui.sh"
     
+    # Create remote access launcher
+    REMOTE_LAUNCHER="${INSTALL_PATH}/start_cruise_logs_remote.sh"
+    
+    cat > "$REMOTE_LAUNCHER" << 'REMOTE_EOF'
+#!/bin/bash
+# Cruise Logs Remote Access Launcher Script
+# Use this script when accessing Cruise Logs from a remote machine
+
+# Get the directory where this script is located
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+
+# Find conda
+CONDA_PATH=""
+if command -v conda &> /dev/null; then
+    CONDA_PATH=$(conda info --base 2>/dev/null)
+else
+    POSSIBLE_PATHS=(
+        "${HOME}/anaconda3"
+        "${HOME}/miniconda3"
+        "${HOME}/opt/anaconda3"
+        "${HOME}/opt/miniconda3"
+        "/opt/anaconda3"
+        "/opt/miniconda3"
+    )
+    
+    for path in "${POSSIBLE_PATHS[@]}"; do
+        if [ -f "${path}/bin/conda" ]; then
+            CONDA_PATH="${path}"
+            break
+        fi
+    done
+fi
+
+if [ -z "$CONDA_PATH" ]; then
+    echo "ERROR: Could not find Conda installation"
+    exit 1
+fi
+
+# Initialize conda
+source "${CONDA_PATH}/etc/profile.d/conda.sh"
+
+# Activate environment
+conda activate cruise_logs
+
+# Change to script directory
+cd "$SCRIPT_DIR"
+
+# Get the server's IP address
+SERVER_IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+if [ -z "$SERVER_IP" ]; then
+    SERVER_IP=$(hostname)
+fi
+
+echo "========================================"
+echo "  Cruise Logs - Remote Access Mode"
+echo "========================================"
+echo ""
+echo "Starting Cruise Logs for remote access..."
+echo ""
+echo "Access the application from:"
+echo "  - Local:    http://localhost:8501"
+if [ -n "$SERVER_IP" ]; then
+    echo "  - Remote:   http://${SERVER_IP}:8501"
+fi
+echo ""
+echo "If accessing from outside the network, you may need to:"
+echo "  1. Set up SSH port forwarding:"
+if [ -n "$SERVER_IP" ]; then
+    echo "     ssh -L 8501:localhost:8501 user@${SERVER_IP}"
+else
+    echo "     ssh -L 8501:localhost:8501 user@this-server"
+fi
+echo "     Then access: http://localhost:8501"
+echo ""
+echo "  2. Or configure your firewall to allow port 8501"
+echo ""
+echo "For detailed instructions, see:"
+echo "  ${SCRIPT_DIR}/linux/REMOTE_ACCESS.md"
+echo ""
+echo "Press Ctrl+C to stop the application."
+echo "========================================"
+echo ""
+
+# Launch with remote access enabled
+streamlit run cruise_form.py \
+    --server.address 0.0.0.0 \
+    --server.port 8501 \
+    --server.headless true \
+    --browser.gatherUsageStats false
+REMOTE_EOF
+
+    chmod +x "$REMOTE_LAUNCHER"
+    print_success "Created: start_cruise_logs_remote.sh"
+    
     echo ""
     print_success "Launch scripts created successfully!"
     
@@ -530,6 +624,12 @@ if [ "$RESPONSE" = "yes" ]; then
     echo ""
     echo "  Or with GUI launcher:"
     echo "    ./start_cruise_logs_gui.sh"
+    echo ""
+    echo -e "${CYAN}  For Remote Access:${NC}"
+    echo "    ./start_cruise_logs_remote.sh"
+    echo ""
+    echo -e "${CYAN}  For Multiple Forms:${NC}"
+    echo "    See: https://github.com/YOUR-USERNAME/remote_access"
     echo ""
 fi
 
