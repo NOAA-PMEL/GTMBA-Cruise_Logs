@@ -380,5 +380,5 @@ For issues specific to Linux installation:
 - **Application**: `~/Cruise_Logs/`
 - **Database**: `~/Cruise_Logs/Cruise_Logs.db`
 - **Backups**: `~/Cruise_Logs/backups/`
-- **Launch Scripts**: `~/Cruise_Logs/start_cruise_logs.sh`
+- **Launch Scripts**: `~/Cruise_Logs/linux/`
 - **Conda Environment**: `~/miniconda3/envs/cruise_logs/` (or `~/anaconda3/envs/cruise_logs/`)
