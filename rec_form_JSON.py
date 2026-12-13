@@ -4,9 +4,50 @@ import pandas as pd
 from datetime import datetime, date, time
 import os
 import sys
+import math
 import xml.etree.ElementTree as ET
 from xml.dom import minidom
 from config import DB_PATH
+
+def clean_nan_values(data):
+    """Recursively clean NaN and None values from data structure, replacing with empty string."""
+    if isinstance(data, dict):
+        cleaned = {}
+        for key, value in data.items():
+            if value is None:
+                cleaned[key] = ''
+            elif isinstance(value, float) and math.isnan(value):
+                cleaned[key] = ''
+            elif value == 'NaN' or value == 'nan':
+                cleaned[key] = ''
+            elif isinstance(value, (dict, list)):
+                cleaned[key] = clean_nan_values(value)
+            else:
+                cleaned[key] = value
+        return cleaned
+    elif isinstance(data, list):
+        cleaned = []
+        for item in data:
+            if item is None:
+                cleaned.append('')
+            elif isinstance(item, float) and math.isnan(item):
+                cleaned.append('')
+            elif item == 'NaN' or item == 'nan':
+                cleaned.append('')
+            elif isinstance(item, (dict, list)):
+                cleaned.append(clean_nan_values(item))
+            else:
+                cleaned.append(item)
+        return cleaned
+    else:
+        if data is None:
+            return ''
+        elif isinstance(data, float) and math.isnan(data):
+            return ''
+        elif data == 'NaN' or data == 'nan':
+            return ''
+        return data
+
 def check_database_table():
     """Check if recoveries_normalized table exists and get column info."""
     conn = get_db_connection()
@@ -1971,6 +2012,9 @@ def main():
                     current_record_dict = current_record.to_dict()
                 else:
                     current_record_dict = dict(current_record)
+
+                # Replace any NaN/None values (e.g. from newly added schema columns) with empty strings
+                current_record_dict = clean_nan_values(current_record_dict)
 
                 # Handle date column - find which one exists
                 table_exists, available_columns = check_database_table()

@@ -2,6 +2,7 @@ import streamlit as st
 import sqlite3
 import pandas as pd
 import json
+import math
 from datetime import datetime, date, time
 import os
 from config import DB_PATH
@@ -490,9 +491,49 @@ def search_deployments(search_criteria):
 def parse_json_field(json_str):
     """Safely parse JSON field, return empty dict if invalid."""
     try:
-        return json.loads(json_str) if json_str else {}
+        parsed = json.loads(json_str) if json_str else {}
+        return clean_nan_values(parsed)
     except (json.JSONDecodeError, TypeError):
         return {}
+
+def clean_nan_values(data):
+    """Recursively clean NaN and None values from data structure, replacing with empty string."""
+    if isinstance(data, dict):
+        cleaned = {}
+        for key, value in data.items():
+            if value is None:
+                cleaned[key] = ''
+            elif isinstance(value, float) and math.isnan(value):
+                cleaned[key] = ''
+            elif value == 'NaN' or value == 'nan':
+                cleaned[key] = ''
+            elif isinstance(value, (dict, list)):
+                cleaned[key] = clean_nan_values(value)
+            else:
+                cleaned[key] = value
+        return cleaned
+    elif isinstance(data, list):
+        cleaned = []
+        for item in data:
+            if item is None:
+                cleaned.append('')
+            elif isinstance(item, float) and math.isnan(item):
+                cleaned.append('')
+            elif item == 'NaN' or item == 'nan':
+                cleaned.append('')
+            elif isinstance(item, (dict, list)):
+                cleaned.append(clean_nan_values(item))
+            else:
+                cleaned.append(item)
+        return cleaned
+    else:
+        if data is None:
+            return ''
+        elif isinstance(data, float) and math.isnan(data):
+            return ''
+        elif data == 'NaN' or data == 'nan':
+            return ''
+        return data
 
 def update_deployment_data(deployment_id, form_data):
     """Update existing deployment data."""
@@ -1326,6 +1367,7 @@ def main():
             if len(st.session_state.search_results) > 0:
                 current_record = st.session_state.search_results.iloc[st.session_state.current_record_index]
                 current_record_dict = current_record.to_dict() if hasattr(current_record, 'to_dict') else dict(current_record)
+                current_record_dict = clean_nan_values(current_record_dict)
                 st.session_state.selected_deployment = current_record_dict
 
                 # Parse JSON fields for display

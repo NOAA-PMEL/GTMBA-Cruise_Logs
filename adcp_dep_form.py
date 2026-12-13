@@ -812,6 +812,7 @@ def main():
             if len(st.session_state.search_results) > 0:
                 current_record = st.session_state.search_results.iloc[st.session_state.current_record_index]
                 current_record_dict = current_record.to_dict() if hasattr(current_record, 'to_dict') else dict(current_record)
+                current_record_dict = clean_nan_values(current_record_dict)
                 st.session_state.selected_deployment = current_record_dict
 
                 # Parse JSON fields for display

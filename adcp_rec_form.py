@@ -1,6 +1,7 @@
 import streamlit as st
 import sqlite3
 import json
+import math
 import pandas as pd
 from datetime import datetime, date, time
 
@@ -75,10 +76,51 @@ def parse_json_field(json_str):
     """Parse JSON field safely."""
     try:
         if isinstance(json_str, str):
-            return json.loads(json_str)
-        return json_str if json_str else {}
+            parsed = json.loads(json_str)
+        else:
+            parsed = json_str if json_str else {}
+        return clean_nan_values(parsed)
     except (json.JSONDecodeError, TypeError):
         return {}
+
+def clean_nan_values(data):
+    """Recursively clean NaN and None values from data structure, replacing with empty string."""
+    if isinstance(data, dict):
+        cleaned = {}
+        for key, value in data.items():
+            if value is None:
+                cleaned[key] = ''
+            elif isinstance(value, float) and math.isnan(value):
+                cleaned[key] = ''
+            elif value == 'NaN' or value == 'nan':
+                cleaned[key] = ''
+            elif isinstance(value, (dict, list)):
+                cleaned[key] = clean_nan_values(value)
+            else:
+                cleaned[key] = value
+        return cleaned
+    elif isinstance(data, list):
+        cleaned = []
+        for item in data:
+            if item is None:
+                cleaned.append('')
+            elif isinstance(item, float) and math.isnan(item):
+                cleaned.append('')
+            elif item == 'NaN' or item == 'nan':
+                cleaned.append('')
+            elif isinstance(item, (dict, list)):
+                cleaned.append(clean_nan_values(item))
+            else:
+                cleaned.append(item)
+        return cleaned
+    else:
+        if data is None:
+            return ''
+        elif isinstance(data, float) and math.isnan(data):
+            return ''
+        elif data == 'NaN' or data == 'nan':
+            return ''
+        return data
 
 def get_personnel_by_cruise(cruise_name):
     """Get personnel information for a specific cruise."""
@@ -579,6 +621,7 @@ def main():
             if len(st.session_state.search_results) > 0:
                 current_record = st.session_state.search_results.iloc[st.session_state.current_record_index]
                 current_record_dict = current_record.to_dict() if hasattr(current_record, 'to_dict') else dict(current_record)
+                current_record_dict = clean_nan_values(current_record_dict)
                 st.session_state.selected_recovery = current_record_dict
 
                 # Reset instruments session state when selecting a record
