@@ -146,3 +146,9 @@ dmypy.json
 
 # pytype static type analyzer
 .pytype/
+
+# Local test/working data (kept locally, not tracked)
+Equipment.xls
+NYLON LENGTHS_MostRecent.xls
+backups/
+imports/
